@@ -13,16 +13,12 @@
 
 -->
 
-<!--2-->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-    <!--5-->
     <xsl:output method="html"
                 doctype-system="about:legacy-compat"
                 encoding="UTF-8"
                 indent="yes" />
-    <!--3-->
     <xsl:template match="/">
-        <!--4-->
         <html>
             <head>
                 <title>Portfolio Stocks</title>
@@ -31,7 +27,6 @@
 
             <body>
                 <header>
-                    <!--6-->
                     <section>
                         Last Updated:
                         <xsl:value-of select="portfolio/date" />
@@ -43,10 +38,25 @@
                     <h2>Portfolio Stocks</h2>
                 </header>
 
-                <!--7-->
                 <section>
-                    <!--8-9-->
-                    <xsl:apply-templates select="portfolio/stock" />
+                    <h1>Industrials</h1>
+                    <xsl:apply-templates select="portfolio/stock[category='Industrials']">
+                        <xsl:sort select="sName" />
+                    </xsl:apply-templates>
+                </section>
+
+                <section>
+                    <h1>Utilities</h1>
+                    <xsl:apply-templates select="portfolio/stock[category='Utilities']">
+                        <xsl:sort select="sName" />
+                    </xsl:apply-templates>
+                </section>
+
+                <section>
+                    <h1>Transportation</h1>
+                    <xsl:apply-templates select="portfolio/stock[category='Transportation']">
+                        <xsl:sort select="sName" />
+                    </xsl:apply-templates>
                 </section>
             </body>
         </html>
@@ -57,13 +67,66 @@
         <article>
             <h1>
                 <xsl:value-of select="sName" />
+                (<xsl:value-of select="sName/@symbol" />)
             </h1>
-            <!--10-->
+
+            <xsl:apply-templates select="today" />
+
+            <img src="{sName/@symbol}.png" alt="3 month history" />
+
             <p>
                 <xsl:value-of select="description" />
             </p>
             <hr />
         </article>
+    </xsl:template>
+
+    <xsl:template match="today">
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="6">Current Stock Values</th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th>Current</th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Volume</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>
+                        <xsl:choose>
+                            <xsl:when test="@current &lt; @open">
+                                <img src="down.png" alt="down" />
+                            </xsl:when>
+
+                            <xsl:when test="@current > @open">
+                                <img src="up.png" alt="up" />
+                            </xsl:when>
+
+                            <xsl:otherwise>
+                                <img src="same.png" alt="same" />
+                            </xsl:otherwise>
+                        </xsl:choose>
+                    </td>
+                    <xsl:apply-templates select="@current" />
+                    <xsl:apply-templates select="@open" />
+                    <xsl:apply-templates select="@high" />
+                    <xsl:apply-templates select="@low" />
+                    <xsl:apply-templates select="@vol" />
+                </tr>
+            </tbody>
+
+        </table>
+    </xsl:template>
+
+    <xsl:template match="@open|@high|@low|@current|@vol">
+        <td><xsl:value-of select="." /></td>
     </xsl:template>
 
 </xsl:stylesheet>
